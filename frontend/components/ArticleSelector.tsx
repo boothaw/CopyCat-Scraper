@@ -50,30 +50,30 @@ export default function ArticleSelector({ articles, method, onScrape, onBack }: 
       <div>
         <button
           onClick={onBack}
-          className="text-sm text-[#9B8660] hover:text-[#5C4A2A] flex items-center gap-1"
+          className="text-sm text-[#6b7a99] hover:text-[#152c5d] flex items-center gap-1"
         >
           ← Back
         </button>
         {method === "crawl" && (
-          <p className="mt-3 rounded-lg bg-[#F5F0DC] px-4 py-2.5 text-sm text-[#7A5C00]">
+          <p className="mt-3 rounded-lg bg-[#e1deee] px-4 py-2.5 text-sm text-[#152c5d]">
             No sitemap found — results were discovered by crawling the site. Review the list and deselect any non-article pages before scraping.
           </p>
         )}
         <div className="mt-3 flex items-baseline justify-between">
-          <h2 className="text-2xl font-bold text-[#1C1209]">
+          <h2 className="text-2xl font-bold text-[#152c5d]">
             {articles.length} Article{articles.length !== 1 ? "s" : ""} Found
           </h2>
           <div className="flex gap-3 text-sm">
             <button
               onClick={selectAll}
-              className="text-[#2C4A1E] hover:underline"
+              className="text-[#152c5d] hover:underline"
             >
               Select all
             </button>
-            <span className="text-[#C0B490]">|</span>
+            <span className="text-[#e1deee]">|</span>
             <button
               onClick={deselectAll}
-              className="text-[#7A6645] hover:underline"
+              className="text-[#6b7a99] hover:underline"
             >
               Deselect all
             </button>
@@ -87,32 +87,32 @@ export default function ArticleSelector({ articles, method, onScrape, onBack }: 
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search articles…"
-          className="w-full rounded-xl border border-[#C0B490] bg-[#FAF6EA] px-4 py-2.5 text-sm text-[#1C1209] placeholder-[#9B8660] focus:border-[#2C4A1E] focus:outline-none focus:ring-2 focus:ring-[#B8CCB0]"
+          className="w-full rounded-xl border border-[#e1deee] bg-white px-4 py-2.5 text-sm text-[#152c5d] placeholder-[#8a96b0] focus:border-[#40beb6] focus:outline-none focus:ring-2 focus:ring-[#40beb6]/30"
         />
       )}
 
-      <div className="max-h-96 overflow-y-auto rounded-xl border border-[#C8BC9A] divide-y divide-[#DDD5BB]">
+      <div className="max-h-96 overflow-y-auto rounded-xl border border-[#e1deee] divide-y divide-[#e1deee]">
         {filtered.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-[#9B8660]">
+          <p className="px-4 py-6 text-center text-sm text-[#8a96b0]">
             No articles match your search.
           </p>
         ) : (
           filtered.map((article) => (
             <label
               key={article.url}
-              className="flex cursor-pointer items-start gap-3 px-4 py-3 bg-[#FAF6EA] hover:bg-[#EDE3CC] transition"
+              className="flex cursor-pointer items-start gap-3 px-4 py-3 bg-white hover:bg-[#f2f0fa] transition"
             >
               <input
                 type="checkbox"
                 checked={checked.has(article.url)}
                 onChange={() => toggle(article.url)}
-                className="mt-0.5 h-4 w-4 rounded border-[#C0B490] accent-[#2C4A1E] cursor-pointer"
+                className="mt-0.5 h-4 w-4 rounded border-[#e1deee] accent-[#152c5d] cursor-pointer"
               />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#2E1E0E] truncate">
+                <p className="text-sm font-medium text-[#152c5d] truncate">
                   {article.title || article.url}
                 </p>
-                <p className="text-xs text-[#9B8660] truncate">
+                <p className="text-xs text-[#8a96b0] truncate">
                   {article.title ? article.url : ""}
                   {article.lastmod ? ` · ${article.lastmod.slice(0, 10)}` : ""}
                 </p>
@@ -126,7 +126,7 @@ export default function ArticleSelector({ articles, method, onScrape, onBack }: 
         <button
           onClick={() => onScrape(selectedArticles)}
           disabled={selectedCount === 0}
-          className="w-full rounded-xl bg-[#2C4A1E] px-6 py-3 font-semibold text-[#F0E8D0] transition hover:bg-[#1E3414] disabled:opacity-50"
+          className="w-full rounded-xl bg-[#152c5d] px-6 py-3 font-semibold text-white transition hover:bg-[#0e1f44] disabled:opacity-50"
         >
           Scrape {selectedCount} Selected Article{selectedCount !== 1 ? "s" : ""}
         </button>

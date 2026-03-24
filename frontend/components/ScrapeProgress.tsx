@@ -55,24 +55,24 @@ export default function ScrapeProgress({ articles, onDone }: Props) {
   return (
     <div className="flex flex-col gap-6 w-full max-w-xl">
       <div>
-        <h2 className="text-2xl font-bold text-[#1C1209]">Scraping Articles</h2>
-        <p className="mt-1 text-sm text-[#7A6645]">
+        <h2 className="text-2xl font-bold text-[#152c5d]">Scraping Articles</h2>
+        <p className="mt-1 text-sm text-[#6b7a99]">
           Please wait — this may take a few minutes for large batches.
         </p>
       </div>
 
       <div className="flex flex-col gap-3">
-        <div className="flex justify-between text-sm text-[#5C4A2A]">
+        <div className="flex justify-between text-sm text-[#152c5d]">
           <span>{current} of {total}</span>
           <span>{pct}%</span>
         </div>
-        <div className="h-3 w-full rounded-full bg-[#E8DEC4] overflow-hidden">
+        <div className="h-3 w-full rounded-full bg-[#e1deee] overflow-hidden">
           <div
-            className="h-full rounded-full bg-[#2C4A1E] transition-all duration-300"
+            className="h-full rounded-full bg-[#40beb6] transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>
-        <p className="text-sm text-[#7A6645] truncate">
+        <p className="text-sm text-[#6b7a99] truncate">
           {current >= total
             ? "Building document…"
             : current > 0
@@ -82,7 +82,7 @@ export default function ScrapeProgress({ articles, onDone }: Props) {
       </div>
 
       {errorCount > 0 && (
-        <p className="rounded-lg bg-[#F5F0DC] px-4 py-3 text-sm text-[#7A5C00]">
+        <p className="rounded-lg bg-[#e1deee] px-4 py-3 text-sm text-[#152c5d]">
           {errorCount} article{errorCount !== 1 ? "s" : ""} could not be scraped and will be skipped.
         </p>
       )}
@@ -94,7 +94,7 @@ export default function ScrapeProgress({ articles, onDone }: Props) {
       )}
 
       {current < total && (
-        <p className="text-xs text-center text-[#9B8660]">
+        <p className="text-xs text-center text-[#8a96b0]">
           Do not close this tab while scraping is in progress.
         </p>
       )}

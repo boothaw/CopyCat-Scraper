@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F0E8D0;
-  --foreground: #1C1209;
+  --background: #f2f0fa;
+  --foreground: #152c5d;
+  --color-magnolia: #f2f0fa;
+  --color-lavender: #e1deee;
+  --color-navy: #152c5d;
+  --color-teal: #40beb6;
+  --color-white: #fff;
 }
 
 @theme inline {
@@ -13,12 +18,13 @@
 }
 
 body {
-  background: var(--background);
+  background: linear-gradient(180deg, #f2f0fa 0%, #e1deee 100%);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Area Normal', 'Area', Arial, Helvetica, sans-serif;
 }
 
 h1, h2, h3, h4 {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: 'Area Normal', 'Area', Arial, Helvetica, sans-serif;
   letter-spacing: -0.01em;
 }
