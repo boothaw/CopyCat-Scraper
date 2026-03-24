@@ -44,12 +44,12 @@ export default function ManualUrlInput({ onContinue, onBack }: Props) {
       <div>
         <button
           onClick={onBack}
-          className="text-sm text-[#9B8660] hover:text-[#5C4A2A] flex items-center gap-1"
+          className="text-sm text-[#6b7a99] hover:text-[#152c5d] flex items-center gap-1"
         >
           ← Back
         </button>
-        <h2 className="mt-3 text-2xl font-bold text-[#1C1209]">Enter URLs</h2>
-        <p className="mt-1 text-[#7A6645] text-sm">
+        <h2 className="mt-3 text-2xl font-bold text-[#152c5d]">Enter URLs</h2>
+        <p className="mt-1 text-[#6b7a99] text-sm">
           Paste article URLs below — one per line.
         </p>
       </div>
@@ -63,10 +63,10 @@ export default function ManualUrlInput({ onContinue, onBack }: Props) {
           }}
           rows={12}
           placeholder={"https://example.com/blog/post-1\nhttps://example.com/blog/post-2\nhttps://example.com/blog/post-3"}
-          className="w-full rounded-xl border border-[#C0B490] bg-[#FAF6EA] px-4 py-3 font-mono text-sm text-[#1C1209] placeholder-[#9B8660] focus:border-[#2C4A1E] focus:outline-none focus:ring-2 focus:ring-[#B8CCB0] resize-y"
+          className="w-full rounded-xl border border-[#e1deee] bg-white px-4 py-3 font-mono text-sm text-[#152c5d] placeholder-[#8a96b0] focus:border-[#40beb6] focus:outline-none focus:ring-2 focus:ring-[#40beb6]/30 resize-y"
         />
         {validCount > 0 && (
-          <p className="text-xs text-[#9B8660]">{validCount} valid URL{validCount !== 1 ? "s" : ""} detected</p>
+          <p className="text-xs text-[#6b7a99]">{validCount} valid URL{validCount !== 1 ? "s" : ""} detected</p>
         )}
       </div>
 
@@ -79,7 +79,7 @@ export default function ManualUrlInput({ onContinue, onBack }: Props) {
       <button
         onClick={handleContinue}
         disabled={validCount === 0}
-        className="flex items-center justify-center rounded-xl bg-[#5C2D45] px-6 py-3 font-semibold text-[#F0E8D0] transition hover:bg-[#441E31] disabled:opacity-50"
+        className="flex items-center justify-center rounded-xl bg-[#40beb6] px-6 py-3 font-semibold text-white transition hover:bg-[#2d9991] disabled:opacity-50"
       >
         Continue with {validCount > 0 ? validCount : ""} URL{validCount !== 1 ? "s" : ""}
       </button>

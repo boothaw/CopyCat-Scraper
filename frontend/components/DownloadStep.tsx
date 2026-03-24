@@ -27,10 +27,10 @@ export default function DownloadStep({
         <img
           src="/morticia-copycat.png"
           alt="A distinguished cat librarian in cat-eye glasses and pearls"
-          className="h-36 w-36 rounded-full object-cover shadow-md border-2 border-[#C8BC9A]"
+          className="h-36 w-36 rounded-full object-cover shadow-md border-2 border-[#e1deee]"
         />
-        <h2 className="text-2xl font-bold text-[#1C1209]">Done!</h2>
-        <p className="text-[#7A6645] text-sm">
+        <h2 className="text-2xl font-bold text-[#152c5d]">Done!</h2>
+        <p className="text-[#6b7a99] text-sm">
           {successCount} article{successCount !== 1 ? "s" : ""} exported
           {errorCount > 0 && ` · ${errorCount} failed`}
         </p>
@@ -40,7 +40,7 @@ export default function DownloadStep({
         <a
           href={downloadUrl(fileId)}
           download
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#1C1209] px-6 py-4 text-lg font-semibold text-[#F0E8D0] transition hover:bg-[#2C1A0E] shadow-md"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#152c5d] px-6 py-4 text-lg font-semibold text-white transition hover:bg-[#0e1f44] shadow-md"
         >
           ⬇ Download .docx
         </a>
@@ -50,7 +50,7 @@ export default function DownloadStep({
         </p>
       )}
 
-      <p className="text-xs text-[#9B8660]">
+      <p className="text-xs text-[#8a96b0]">
         Open the .docx file in Google Docs: File → Open → Upload the file.
       </p>
 
@@ -58,14 +58,14 @@ export default function DownloadStep({
         <div className="text-left">
           <button
             onClick={() => setShowErrors(!showErrors)}
-            className="text-sm text-[#9B8660] hover:text-[#5C4A2A]"
+            className="text-sm text-[#6b7a99] hover:text-[#152c5d]"
           >
             {showErrors ? "Hide" : "Show"} {errorCount} failed URL{errorCount !== 1 ? "s" : ""}
           </button>
           {showErrors && (
-            <ul className="mt-2 space-y-1 rounded-xl border border-[#DDD5BB] bg-[#FAF6EA] p-4 max-h-40 overflow-y-auto">
+            <ul className="mt-2 space-y-1 rounded-xl border border-[#e1deee] bg-white p-4 max-h-40 overflow-y-auto">
               {failedUrls.map((url) => (
-                <li key={url} className="text-xs text-[#7A6645] truncate">
+                <li key={url} className="text-xs text-[#6b7a99] truncate">
                   {url}
                 </li>
               ))}
@@ -76,7 +76,7 @@ export default function DownloadStep({
 
       <button
         onClick={onReset}
-        className="rounded-xl border border-[#C8BC9A] bg-[#FAF6EA] px-6 py-3 text-sm font-medium text-[#5C4A2A] transition hover:bg-[#EDE3CC]"
+        className="rounded-xl border border-[#e1deee] bg-white px-6 py-3 text-sm font-medium text-[#152c5d] transition hover:bg-[#f2f0fa]"
       >
         Start Over
       </button>

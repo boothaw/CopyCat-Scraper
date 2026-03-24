@@ -38,11 +38,11 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
   if (unlocked) return <>{children}</>;
 
   return (
-    <main className="min-h-screen bg-[#F0E8D0] flex items-center justify-center px-4">
+    <main className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm flex flex-col gap-6">
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-[#1C1209]">CopyCat Scraper</h1>
-          <p className="mt-2 text-sm text-[#7A6645]">Enter the password to continue.</p>
+          <h1 className="text-3xl font-bold text-[#152c5d]">CopyCat Scraper</h1>
+          <p className="mt-2 text-sm text-[#6b7a99]">Enter the password to continue.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -52,7 +52,7 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
             onChange={(e) => { setInput(e.target.value); setError(false); }}
             placeholder="Password"
             autoFocus
-            className="w-full rounded-xl border border-[#C0B490] bg-[#FAF6EA] px-4 py-3 text-[#1C1209] placeholder-[#9B8660] focus:border-[#2C4A1E] focus:outline-none focus:ring-2 focus:ring-[#B8CCB0]"
+            className="w-full rounded-xl border border-[#e1deee] bg-white px-4 py-3 text-[#152c5d] placeholder-[#8a96b0] focus:border-[#40beb6] focus:outline-none focus:ring-2 focus:ring-[#40beb6]/30"
           />
 
           {error && (
@@ -63,7 +63,7 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
 
           <button
             type="submit"
-            className="rounded-xl bg-[#2C4A1E] px-6 py-3 font-semibold text-[#F0E8D0] transition hover:bg-[#1E3414]"
+            className="rounded-xl bg-[#152c5d] px-6 py-3 font-semibold text-white transition hover:bg-[#0e1f44]"
           >
             Unlock
           </button>
