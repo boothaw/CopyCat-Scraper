@@ -3,7 +3,7 @@ from readability import Document
 from bs4 import BeautifulSoup
 import datetime
 import re
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 
 
 def extract_slug_from_url(url: str) -> str:
@@ -27,9 +27,6 @@ def scrape_article(url: str) -> dict | None:
         }
         response = requests.get(url, timeout=15, headers=headers)
         response.raise_for_status()
-
-        # Derive the site's domain dynamically from the URL being scraped
-        parsed_site = urlparse(url).netloc.lower()
 
         slug = extract_slug_from_url(url)
 
@@ -120,9 +117,14 @@ def scrape_article(url: str) -> dict | None:
 
                 if element.name == "a" and "href" in element.attrs:
                     href = element["href"]
-                    parsed_link = urlparse(href)
-                    # Remove internal links (same domain or relative paths)
-                    if (parsed_link.netloc and parsed_link.netloc.lower() == parsed_site) or href.startswith("/"):
+                    # Resolve relative URLs against the article URL so internal
+                    # links remain valid after the content is migrated.
+                    if not is_phone_or_email(href):
+                        href = urljoin(url, href)
+                        element["href"] = href
+
+                    # Drop links to /wp-content/ assets — these don't carry over.
+                    if "/wp-content/" in href:
                         element.unwrap()
                     elif not is_phone_or_email(href):
                         element["target"] = "_blank"
