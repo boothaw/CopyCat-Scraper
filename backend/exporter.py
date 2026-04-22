@@ -1,8 +1,10 @@
 from io import BytesIO
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 from docx import Document
 from docx.shared import Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
 
 
 # Map HTML heading tags to Word heading styles
@@ -16,28 +18,95 @@ HEADING_STYLE = {
 }
 
 
+def _add_hyperlink(paragraph, url: str, text: str, bold: bool = False, italic: bool = False):
+    """Append a clickable hyperlink run to a paragraph."""
+    part = paragraph.part
+    r_id = part.relate_to(
+        url,
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+        is_external=True,
+    )
+
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+
+    new_run = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+
+    # Hyperlink style (blue + underline)
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0563C1")
+    rPr.append(color)
+    underline = OxmlElement("w:u")
+    underline.set(qn("w:val"), "single")
+    rPr.append(underline)
+    if bold:
+        rPr.append(OxmlElement("w:b"))
+    if italic:
+        rPr.append(OxmlElement("w:i"))
+
+    new_run.append(rPr)
+    t = OxmlElement("w:t")
+    t.text = text
+    t.set(qn("xml:space"), "preserve")
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+    return hyperlink
+
+
+def _render_inline(paragraph, node, bold: bool = False, italic: bool = False) -> None:
+    """Walk inline HTML children, emitting runs and hyperlinks into paragraph."""
+    if isinstance(node, NavigableString):
+        text = str(node)
+        if text:
+            run = paragraph.add_run(text)
+            if bold:
+                run.bold = True
+            if italic:
+                run.italic = True
+        return
+
+    name = getattr(node, "name", None)
+    if name == "a" and node.get("href"):
+        text = node.get_text(separator=" ", strip=False)
+        if text.strip():
+            _add_hyperlink(paragraph, node["href"], text, bold=bold, italic=italic)
+        return
+
+    next_bold = bold or name in ("strong", "b")
+    next_italic = italic or name in ("em", "i")
+    if name == "br":
+        paragraph.add_run().add_break()
+        return
+
+    for child in node.children:
+        _render_inline(paragraph, child, bold=next_bold, italic=next_italic)
+
+
 def _add_html_paragraph(doc: Document, element) -> None:
     """Convert a single BS4 block element into a Word paragraph."""
     tag = element.name if hasattr(element, "name") else None
-    text = element.get_text(separator=" ", strip=True)
-    if not text:
+    if not element.get_text(strip=True):
         return
 
     if tag in HEADING_STYLE:
-        doc.add_heading(text, level=int(tag[1]))
+        doc.add_heading(element.get_text(separator=" ", strip=True), level=int(tag[1]))
     elif tag in ("ul", "ol"):
         for li in element.find_all("li", recursive=False):
-            li_text = li.get_text(separator=" ", strip=True)
-            if li_text:
-                p = doc.add_paragraph(style="List Bullet")
-                p.add_run(li_text)
+            if not li.get_text(strip=True):
+                continue
+            p = doc.add_paragraph(style="List Bullet")
+            for child in li.children:
+                _render_inline(p, child)
     elif tag == "blockquote":
         p = doc.add_paragraph(style="Quote") if "Quote" in [s.name for s in doc.styles] else doc.add_paragraph()
-        run = p.add_run(text)
-        run.italic = True
+        for child in element.children:
+            _render_inline(p, child, italic=True)
     else:
-        if text:
-            doc.add_paragraph(text)
+        p = doc.add_paragraph()
+        for child in element.children:
+            _render_inline(p, child)
 
 
 def build_docx(articles: list[dict]) -> BytesIO:
