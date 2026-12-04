@@ -41,10 +41,10 @@ Built for iVET360 internal use.
 
 ```bash
 cd backend
-python -m venv venv
+python3 -m venv venv           # macOS/Linux; on Windows use: python -m venv venv
 source venv/bin/activate      # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn main:app --reload
+APP_PASSWORD=devpassword uvicorn main:app --reload
 ```
 
 Server runs at `http://localhost:8000`.
@@ -65,12 +65,25 @@ Create `frontend/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
-NEXT_PUBLIC_APP_PASSWORD=your_password_here
 ```
+
+The app password is **not** a frontend variable. Anything prefixed `NEXT_PUBLIC_` is built into the JavaScript sent to every visitor, so never put a secret there. The password is set on the backend instead (see below).
 
 ---
 
 ## API Reference
+
+### Authentication
+
+All endpoints except `GET /` and `POST /login` require `Authorization: Bearer <token>`.
+
+### `POST /login`
+
+**Request:** `{ "password": "..." }` → **Response:** `{ "token": "..." }`
+
+Tokens are HMAC-signed and expire after 12 hours (`SESSION_TTL_SECONDS`). Login is limited to 10 attempts per IP per 5 minutes.
+
+---
 
 ### `POST /discover`
 
@@ -127,11 +140,23 @@ Health check. Returns `{ "status": "ok" }`.
 
 ### Backend — Render.com
 
-Configured via `backend/render.yaml`. Set the `ALLOWED_ORIGINS` environment variable to your frontend URL.
+Configured via `backend/render.yaml`. Set these environment variables in Render:
+
+| Variable | Purpose |
+|---|---|
+| `APP_PASSWORD` | The password users type. Required: with no value set, the API refuses every request. |
+| `SESSION_SECRET` | Random string used to sign tokens (`python3 -c "import secrets; print(secrets.token_hex(32))"`). Render generates one automatically from `render.yaml`. |
+| `ALLOWED_ORIGINS` | Your frontend URL, e.g. `https://yourapp.netlify.app`. |
+
+For local development, run the backend with a password set:
+
+```bash
+APP_PASSWORD=devpassword uvicorn main:app --reload
+```
 
 ### Frontend — Netlify
 
-Configured via `frontend/netlify.toml`. Set `NEXT_PUBLIC_API_URL` to your Render backend URL in Netlify's environment variable settings.
+Configured via `frontend/netlify.toml`. Set `NEXT_PUBLIC_API_URL` to your Render backend URL in Netlify's environment variable settings. Delete any old `NEXT_PUBLIC_APP_PASSWORD` variable from Netlify.
 
 ---
 

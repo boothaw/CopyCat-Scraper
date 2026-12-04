@@ -1,35 +1,34 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { checkSession, login } from "@/lib/api";
 
-const SESSION_KEY = "copycat_auth";
-
+// The password is checked by the API server, never in the browser.
 export default function PasswordGate({ children }: { children: React.ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
   const [input, setInput] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-
-  const PASSWORD = process.env.NEXT_PUBLIC_APP_PASSWORD;
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!PASSWORD) {
-      // No password configured — open access
-      setUnlocked(true);
-    } else if (sessionStorage.getItem(SESSION_KEY) === PASSWORD) {
-      setUnlocked(true);
-    }
-    setReady(true);
-  }, [PASSWORD]);
+    checkSession().then((ok) => {
+      setUnlocked(ok);
+      setReady(true);
+    });
+  }, []);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (input === PASSWORD) {
-      sessionStorage.setItem(SESSION_KEY, input);
+    setSubmitting(true);
+    try {
+      await login(input);
       setUnlocked(true);
-    } else {
-      setError(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed");
       setInput("");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -49,7 +48,7 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
           <input
             type="password"
             value={input}
-            onChange={(e) => { setInput(e.target.value); setError(false); }}
+            onChange={(e) => { setInput(e.target.value); setError(null); }}
             placeholder="Password"
             autoFocus
             className="w-full rounded-xl border border-[#e1deee] bg-white px-4 py-3 text-[#152c5d] placeholder-[#8a96b0] focus:border-[#40beb6] focus:outline-none focus:ring-2 focus:ring-[#40beb6]/30"
@@ -57,15 +56,16 @@ export default function PasswordGate({ children }: { children: React.ReactNode }
 
           {error && (
             <p className="rounded-lg bg-[#F5ECE8] px-4 py-3 text-sm text-[#8B1A2F]">
-              Incorrect password.
+              {error}
             </p>
           )}
 
           <button
             type="submit"
-            className="rounded-xl bg-[#152c5d] px-6 py-3 font-semibold text-white transition hover:bg-[#0e1f44]"
+            disabled={submitting || !input}
+            className="rounded-xl bg-[#152c5d] px-6 py-3 font-semibold text-white transition hover:bg-[#0e1f44] disabled:opacity-60"
           >
-            Unlock
+            {submitting ? "Checking…" : "Unlock"}
           </button>
         </form>
       </div>

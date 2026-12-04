@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { downloadUrl } from "@/lib/api";
+import { downloadFile } from "@/lib/api";
 
 interface Props {
   fileId: string | null;
@@ -19,9 +19,24 @@ export default function DownloadStep({
   onReset,
 }: Props) {
   const [showErrors, setShowErrors] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  async function handleDownload() {
+    if (!fileId) return;
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      await downloadFile(fileId);
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-xl text-center">
+    <div className="flex flex-col gap-6 w-full max-w-xl mx-auto text-center">
       <div className="flex flex-col items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -37,13 +52,21 @@ export default function DownloadStep({
       </div>
 
       {fileId ? (
-        <a
-          href={downloadUrl(fileId)}
-          download
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#152c5d] px-6 py-4 text-lg font-semibold text-white transition hover:bg-[#0e1f44] shadow-md"
-        >
-          ⬇ Download .docx
-        </a>
+        <>
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={downloading}
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#152c5d] px-6 py-4 text-lg font-semibold text-white transition hover:bg-[#0e1f44] shadow-md disabled:opacity-60"
+          >
+            {downloading ? "Downloading…" : "⬇ Download .docx"}
+          </button>
+          {downloadError && (
+            <p className="rounded-lg bg-[#F5ECE8] px-4 py-3 text-sm text-[#8B1A2F]">
+              {downloadError}
+            </p>
+          )}
+        </>
       ) : (
         <p className="rounded-lg bg-[#F5ECE8] px-4 py-3 text-sm text-[#8B1A2F]">
           No content was successfully scraped. Please try again.

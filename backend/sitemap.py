@@ -1,4 +1,4 @@
-import requests
+from netsafety import safe_get
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse, urljoin
 from bs4 import BeautifulSoup
@@ -22,7 +22,7 @@ NON_POST_PATTERNS = re.compile(
 
 def _fetch(url: str) -> str | None:
     try:
-        r = requests.get(url, timeout=10, headers=HEADERS)
+        r = safe_get(url, timeout=10, headers=HEADERS)
         if r.status_code == 200:
             return r.text
     except Exception:

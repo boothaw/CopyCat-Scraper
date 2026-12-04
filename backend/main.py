@@ -1,22 +1,22 @@
 import asyncio
-import ipaddress
 import json
 import os
 import time
 import uuid
 from contextlib import asynccontextmanager
 from io import BytesIO
-from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from scraper import scrape_article
 from sitemap import discover_articles
 from exporter import build_docx
+from auth import check_login, require_auth
+from netsafety import UnsafeURLError, assert_safe_url
 
 
 # ---------- SECURITY ----------
@@ -30,40 +30,13 @@ ALLOWED_ORIGINS: list[str] = (
     else ["*"]
 )
 
-# IP ranges that must never be fetched (SSRF protection)
-_PRIVATE_NETS = [
-    ipaddress.ip_network(r) for r in (
-        "10.0.0.0/8",
-        "172.16.0.0/12",
-        "192.168.0.0/16",
-        "127.0.0.0/8",
-        "169.254.0.0/16",   # AWS/GCP metadata
-        "100.64.0.0/10",    # Carrier-grade NAT
-        "::1/128",
-        "fc00::/7",
-    )
-]
 
-def assert_safe_url(url: str) -> None:
+def check_url(url: str) -> None:
     """Raise 400 if the URL targets localhost or a private network."""
     try:
-        parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https"):
-            raise ValueError
-        hostname = (parsed.hostname or "").lower()
-        if not hostname or hostname == "localhost":
-            raise ValueError
-        try:
-            ip = ipaddress.ip_address(hostname)
-            if any(ip in net for net in _PRIVATE_NETS):
-                raise ValueError
-        except ValueError as exc:
-            # Re-raise only if it came from our private-net check
-            if "private" in str(exc) or not hostname:
-                raise
-            # It's a regular domain name — fine
-    except ValueError:
-        raise HTTPException(status_code=400, detail="URL not allowed")
+        assert_safe_url(url)
+    except UnsafeURLError as exc:
+        raise HTTPException(status_code=400, detail=f"URL not allowed: {exc}")
 
 
 # ---------- FILE STORE (with TTL cleanup) ----------
@@ -104,11 +77,14 @@ app.add_middleware(
 
 # ---------- MODELS ----------
 
+class LoginRequest(BaseModel):
+    password: str = Field(max_length=256)
+
 class DiscoverRequest(BaseModel):
-    url: str
+    url: str = Field(max_length=2048)
 
 class ScrapeRequest(BaseModel):
-    urls: list[str]
+    urls: list[str] = Field(max_length=500)
 
 
 # ---------- ROUTES ----------
@@ -118,10 +94,21 @@ def root():
     return {"status": "ok", "message": "Content Scraper API is running"}
 
 
-@app.post("/discover")
+@app.post("/login")
+def login(req: LoginRequest, request: Request):
+    """Trade the app password for a short-lived bearer token."""
+    return {"token": check_login(request, req.password)}
+
+
+@app.get("/auth/check", dependencies=[Depends(require_auth)])
+def auth_check():
+    return {"ok": True}
+
+
+@app.post("/discover", dependencies=[Depends(require_auth)])
 def discover(req: DiscoverRequest):
     """Auto-detect sitemap from the given URL and return a list of article URLs."""
-    assert_safe_url(req.url)
+    check_url(req.url)
     articles, method = discover_articles(req.url)
     if not articles:
         raise HTTPException(
@@ -131,11 +118,11 @@ def discover(req: DiscoverRequest):
     return {"articles": articles, "count": len(articles), "method": method}
 
 
-@app.post("/scrape")
+@app.post("/scrape", dependencies=[Depends(require_auth)])
 async def scrape(req: ScrapeRequest):
     """Scrape a list of URLs, stream progress via SSE, and store the resulting .docx."""
     for url in req.urls:
-        assert_safe_url(url)
+        check_url(url)
 
     urls = req.urls
     total = len(urls)
@@ -196,7 +183,7 @@ async def scrape(req: ScrapeRequest):
     return EventSourceResponse(event_generator())
 
 
-@app.get("/download/{file_id}")
+@app.get("/download/{file_id}", dependencies=[Depends(require_auth)])
 def download(file_id: str):
     """Return the generated .docx file and remove it from memory."""
     entry = file_store.pop(file_id, None)

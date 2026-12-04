@@ -1,4 +1,4 @@
-import requests
+from netsafety import safe_get
 from readability import Document
 from bs4 import BeautifulSoup
 import datetime
@@ -25,7 +25,7 @@ def scrape_article(url: str) -> dict | None:
                 "Chrome/120.0.0.0 Safari/537.36"
             )
         }
-        response = requests.get(url, timeout=15, headers=headers)
+        response = safe_get(url, timeout=15, headers=headers)
         response.raise_for_status()
 
         slug = extract_slug_from_url(url)
